@@ -379,92 +379,25 @@ pub fn build_sync_status(
 // ── private helpers ──────────────────────────────────────────────────────────
 
 fn bytes_to_hex(bytes: &[u8]) -> String {
-    bytes
-        .iter()
-        .fold(String::with_capacity(bytes.len() * 2), |mut acc, b| {
-            use std::fmt::Write;
-            let _ = write!(&mut acc, "{b:02x}");
-            acc
-        })
+    hex::encode(bytes)
 }
 
 /// Parse a 64-char lowercase or uppercase hex string into a 32-byte SHA-256.
 /// Returns `None` for any malformed input.
-fn parse_hex_hash(hex: &str) -> Option<[u8; 32]> {
-    if hex.len() != 64 {
-        return None;
-    }
-    let bytes_iter = hex.as_bytes().chunks_exact(2);
+fn parse_hex_hash(hex_str: &str) -> Option<[u8; 32]> {
     let mut out = [0u8; 32];
-    for (i, pair) in bytes_iter.enumerate() {
-        let high = hex_nibble(pair[0])?;
-        let low = hex_nibble(pair[1])?;
-        out[i] = (high << 4) | low;
-    }
+    hex::decode_to_slice(hex_str, &mut out).ok()?;
     Some(out)
-}
-
-fn hex_nibble(b: u8) -> Option<u8> {
-    match b {
-        b'0'..=b'9' => Some(b - b'0'),
-        b'a'..=b'f' => Some(b - b'a' + 10),
-        b'A'..=b'F' => Some(b - b'A' + 10),
-        _ => None,
-    }
 }
 
 /// Convert a Unix-epoch milliseconds value into an ISO-8601 UTC string.
 ///
-/// We don't pull in `chrono` for this — the project's existing crates
-/// (`std`, `uuid`, `sha2`, `serde`, `rusqlite`) don't include a date
-/// formatter, so we hand-roll. Format: `YYYY-MM-DDThh:mm:ss.sssZ`.
+/// Format: `YYYY-MM-DDThh:mm:ss.sssZ`. Values outside chrono's
+/// representable range yield an empty string.
 fn ms_to_iso8601(ms: i64) -> String {
-    // Decompose into seconds + sub-second milliseconds.
-    let (secs, sub_ms) = if ms >= 0 {
-        (ms / 1_000, (ms % 1_000) as u32)
-    } else {
-        // Round toward negative infinity for the seconds and keep sub_ms
-        // non-negative.
-        let secs = (ms - 999) / 1_000;
-        let sub = (ms - secs * 1_000) as u32;
-        (secs, sub)
-    };
-
-    let (y, mo, d, h, mi, s) = unix_secs_to_civil(secs);
-    format!(
-        "{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}.{sub_ms:03}Z",
-        sub_ms = sub_ms
-    )
-}
-
-/// Convert a Unix-epoch seconds value to civil (UTC) date/time fields.
-///
-/// Algorithm from Howard Hinnant's date library — well-known, integer-only,
-/// works across the whole `i64` range.
-fn unix_secs_to_civil(secs: i64) -> (i32, u32, u32, u32, u32, u32) {
-    let days = secs.div_euclid(86_400);
-    let time_of_day = secs.rem_euclid(86_400) as u32;
-    let h = time_of_day / 3_600;
-    let mi = (time_of_day % 3_600) / 60;
-    let s = time_of_day % 60;
-
-    // Hinnant's civil_from_days, shifted so day 0 = 1970-01-01.
-    let z = days + 719_468;
-    let era = if z >= 0 {
-        z / 146_097
-    } else {
-        (z - 146_096) / 146_097
-    };
-    let doe = (z - era * 146_097) as u64; // [0, 146_096]
-    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365; // [0, 399]
-    let y = (yoe as i64) + era * 400;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100); // [0, 365]
-    let mp = (5 * doy + 2) / 153; // [0, 11]
-    let d = doy - (153 * mp + 2) / 5 + 1; // [1, 31]
-    let m = if mp < 10 { mp + 3 } else { mp.wrapping_sub(9) }; // [1, 12]
-    let y = if m <= 2 { y + 1 } else { y };
-
-    (y as i32, m as u32, d as u32, h, mi, s)
+    chrono::DateTime::from_timestamp_millis(ms)
+        .map(|dt| dt.format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string())
+        .unwrap_or_default()
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

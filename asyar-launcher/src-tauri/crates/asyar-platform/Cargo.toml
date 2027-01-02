@@ -26,8 +26,6 @@ block2 = "0.5"
 objc2 = { version = "0.5", features = ["exception"] }
 objc2-foundation = { version = "0.2", features = ["all"] }
 objc2-app-kit = { version = "0.2", features = ["all"] }
-core-foundation = "0.10"
-core-foundation-sys = "0.8"
 plist = "1.7"
 window-vibrancy = "0.6"
 

@@ -181,7 +181,6 @@ pub use bootstrap::windows::{
 pub mod calculator;
 pub mod clipboard_cache;
 pub mod clipboard_capture;
-pub mod clipboard_markup;
 pub mod clipboard_privacy;
 pub mod color_sampler;
 pub mod commands;

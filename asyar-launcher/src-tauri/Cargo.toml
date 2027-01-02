@@ -82,10 +82,6 @@ tauri-plugin-store = "2"
 thiserror = "2"
 enigo = "0.1.3"
 rusqlite = { version = "0.31", features = ["bundled", "hooks", "limits"] }
-r2d2 = "0.8"
-# 0.24 is the r2d2_sqlite line built against rusqlite 0.31 — later releases
-# track newer rusqlite majors and will not link against the pin above.
-r2d2_sqlite = "0.24"
 plist = "1.7"
 # The user's language preference, which is what bundle display names must be
 # resolved against — Cocoa's own lookups answer in the host process's language.
@@ -163,9 +159,6 @@ file-id = "0.2"                    # Cross-platform (dev,inode)/(volume,file_ind
 bincode = "1"                      # Versioned file-index snapshot serialization
 toml_edit = "0.25"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "ico"] } # Cross-platform thumbnail downscaling
-fend-core = "1.5.8"
-chrono-tz = "0.10.4"
-iana-time-zone = "0.1.65"
 mdns-sd  = "0.11"
 if-addrs = "0.13"
 
@@ -191,7 +184,6 @@ objc2-app-kit = { version = "0.2", features = ["all"] }
 tauri-nspanel = { git = "https://github.com/ahkohd/tauri-nspanel", branch = "v2" }
 monitor = { git = "https://github.com/ahkohd/tauri-toolkit", branch = "v2" }
 core-foundation = "0.10"
-core-foundation-sys = "0.8"
 # Used directly for notification actions — tauri-plugin-notification's desktop
 # path (via notify-rust) strips action buttons on macOS, so we drive the
 # NSUserNotification backend ourselves when an extension registers buttons.
@@ -229,10 +221,6 @@ wmi = "0.14"
 winreg = "0.56"
 
 [target.'cfg(target_os = "linux")'.dependencies]
-xkbcommon = "0.7"
-gtk = "0.18"
-gdk = "0.18"
-gdkx11 = "0.18"
 gio = "0.18"
 zbus = { version = "4", features = ["blocking"] }
 procfs = "0.16"
