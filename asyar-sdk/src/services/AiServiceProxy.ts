@@ -21,6 +21,9 @@ import type {
   AiProviderConfig,
 } from '../contracts/aiProvider';
 
+/** Reasoning models and streamed completions routinely exceed the default 10 s IPC timeout. */
+const AI_IPC_TIMEOUT_MS = 300_000;
+
 /**
  * SDK proxy for the AI prompting service.
  * Allows Tier 2 extensions to prompt the host's configured AI model
@@ -32,10 +35,15 @@ export class AiServiceProxy extends BaseServiceProxy implements IAiService {
       throw options.signal.reason ?? new Error('Operation was aborted');
     }
 
-    const invokePromise = this.broker.invoke<string>('ai:complete', {
-      prompt,
-      options,
-    });
+    const invokePromise = this.broker.invoke<string>(
+      'ai:complete',
+      {
+        prompt,
+        options,
+      },
+      undefined,
+      AI_IPC_TIMEOUT_MS,
+    );
 
     if (!options?.signal) {
       const res = await invokePromise;
@@ -137,11 +145,16 @@ export class AiServiceProxy extends BaseServiceProxy implements IAiService {
       stopListening = listenToHost(onMessage);
 
       this.broker
-        .invoke<string>('ai:streamChat', {
-          prompt,
-          streamId,
-          options,
-        })
+        .invoke<string>(
+          'ai:streamChat',
+          {
+            prompt,
+            streamId,
+            options,
+          },
+          undefined,
+          AI_IPC_TIMEOUT_MS,
+        )
         .then((fullText) => {
           settle(undefined, fullText ?? accumulated);
         })

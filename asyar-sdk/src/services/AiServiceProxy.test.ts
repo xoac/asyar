@@ -45,7 +45,7 @@ describe('AiServiceProxy', () => {
           options: { temperature: 0.7 },
         },
         'test.extension',
-        undefined,
+        300_000,
       );
       expect(result).toBe('Hello world!');
     });
@@ -62,7 +62,7 @@ describe('AiServiceProxy', () => {
           options: undefined,
         },
         'test.extension',
-        undefined,
+        300_000,
       );
       expect(result).toBe('');
     });
@@ -152,7 +152,7 @@ describe('AiServiceProxy', () => {
           options: { temperature: 0.5 },
         },
         'test.extension',
-        undefined,
+        300_000,
       );
       expect(chunks).toEqual(['Hel', 'lo!']);
       expect(result).toBe('Hello!');
